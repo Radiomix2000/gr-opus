@@ -47,6 +47,7 @@ Application constants:
 | Parameter | Values | Default |
 |-----------|--------|---------|
 | `sample_rate` | 8000 / 12000 / 16000 / 24000 / 48000 | 48000 |
+| `frame_size_ms` | 2.5 / 5 / 10 / 20 / 40 / 60 | 20.0 | Yes (re-creates encoder) |
 | `channels` | 1 / 2 | 1 |
 
 ## Project Layout
