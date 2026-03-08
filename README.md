@@ -49,23 +49,6 @@ Application constants:
 | `sample_rate` | 8000 / 12000 / 16000 / 24000 / 48000 | 48000 |
 | `channels` | 1 / 2 | 1 |
 
-## Frame Wire Format
-
-Each encoded frame in the byte stream is prefixed by a 4-byte little-endian
-`uint32_t` carrying the number of Opus-payload bytes that follow:
-
-```
- 0               1               2               3
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|           Frame Length (uint32_t, little-endian)              |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                    Raw Opus Frame Payload …                    |
-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-```
-
-Frames are concatenated without any gaps. The decoder reads the 4-byte header,
-consumes exactly that many payload bytes, then expects the next header.
-
 ## Project Layout
 
 ```
