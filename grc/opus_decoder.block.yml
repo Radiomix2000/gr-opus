@@ -1,0 +1,68 @@
+id: opus_decoder
+label: Opus Decoder
+category: '[Opus]'
+flags: [python, cpp]
+
+templates:
+  imports: from gnuradio.opus import opus_decoder
+  make: >
+    opus_decoder(
+        sample_rate=${sample_rate},
+        channels=${channels},
+        frame_size_ms=${frame_size_ms}
+    )
+
+parameters:
+  - id: sample_rate
+    label: Sample Rate (Hz)
+    dtype: int
+    default: '48000'
+    options: ['8000', '12000', '16000', '24000', '48000']
+    option_labels: ['8 kHz', '12 kHz', '16 kHz', '24 kHz', '48 kHz']
+
+  - id: channels
+    label: Channels
+    dtype: int
+    default: '1'
+    options: ['1', '2']
+    option_labels: ['Mono', 'Stereo']
+
+  - id: frame_size_ms
+    label: Frame Size (ms)
+    dtype: float
+    default: '20.0'
+    options: ['2.5', '5.0', '10.0', '20.0', '40.0', '60.0']
+    option_labels: ['2.5 ms', '5 ms', '10 ms', '20 ms', '40 ms', '60 ms']
+
+inputs:
+  - label: opus frames
+    domain: stream
+    dtype: byte
+    multiplicity: 1
+
+outputs:
+  - label: audio out
+    domain: stream
+    dtype: float
+    multiplicity: 1
+
+documentation: |-
+  Opus Audio Decoder
+
+  Decodes a headerless raw Opus byte stream into floating-point PCM audio.
+
+  All three parameters must be set to exactly the same values used on the
+  matching Opus Encoder block.  No length headers are expected in the input
+  stream — the decoder uses frame_size_ms together with the CBR-encoded
+  frame size (auto-detected on the first frame) to resync the byte stream.
+
+  When the encoder is set to CBR every frame is the same byte length and
+  the stream is self-synchronising.  With VBR, frame boundaries must be
+  indicated out-of-band (e.g. via UDP packet edges or stream tags).
+
+  Parameters
+    Sample Rate   — Must match the encoder's Sample Rate
+    Channels      — Must match the encoder's Channels
+    Frame Size    — Must match the encoder's Frame Size
+
+file_format: 1

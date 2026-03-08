@@ -1,0 +1,111 @@
+id: opus_encoder
+label: Opus Encoder
+category: '[Opus]'
+flags: [python, cpp]
+
+templates:
+  imports: from gnuradio.opus import opus_encoder
+  make: >
+    opus_encoder(
+        sample_rate=${sample_rate},
+        channels=${channels},
+        frame_size_ms=${frame_size_ms},
+        bitrate=int(${bitrate}),
+        application=${application},
+        complexity=${complexity},
+        vbr=${vbr}
+    )
+  callbacks:
+    - set_bitrate(int(${bitrate}))
+    - set_complexity(${complexity})
+    - set_vbr(${vbr})
+    - set_frame_size_ms(${frame_size_ms})
+
+parameters:
+  - id: sample_rate
+    label: Sample Rate (Hz)
+    dtype: int
+    default: '48000'
+    options: ['8000', '12000', '16000', '24000', '48000']
+    option_labels: ['8 kHz', '12 kHz', '16 kHz', '24 kHz', '48 kHz']
+
+  - id: channels
+    label: Channels
+    dtype: int
+    default: '1'
+    options: ['1', '2']
+    option_labels: ['Mono', 'Stereo']
+
+  - id: frame_size_ms
+    label: Frame Size (ms)
+    dtype: float
+    default: '20.0'
+    options: ['2.5', '5.0', '10.0', '20.0', '40.0', '60.0']
+    option_labels: ['2.5 ms', '5 ms', '10 ms', '20 ms', '40 ms', '60 ms']
+
+  - id: bitrate
+    label: Bitrate (bps)
+    dtype: int
+    default: '64000'
+
+  - id: application
+    label: Application
+    dtype: int
+    default: '2049'
+    options: ['2048', '2049', '2051']
+    option_labels:
+      - 'VOIP (speech optimized)'
+      - 'Audio (general / music)'
+      - 'Restricted Low Delay'
+
+  - id: complexity
+    label: Complexity (0-10)
+    dtype: int
+    default: '10'
+
+  - id: vbr
+    label: Bitrate Type
+    dtype: bool
+    default: 'True'
+    options: ['True', 'False']
+    option_labels: ['VBR (Variable)', 'CBR (Constant)']
+
+inputs:
+  - label: audio in
+    domain: stream
+    dtype: float
+    multiplicity: 1
+
+outputs:
+  - label: opus frames
+    domain: stream
+    dtype: byte
+    multiplicity: 1
+
+documentation: |-
+  Opus Audio Encoder
+
+  Encodes floating-point PCM audio (±1.0) into raw Opus frames.
+
+  Output is a packed byte stream of back-to-back Opus frames with NO
+  length headers.  The frame_size_ms parameter must be set identically
+  on the matching Opus Decoder block so the receiver knows where each
+  frame begins.
+
+  For reliable framing without an external container, use CBR mode
+  (Bitrate Type = CBR): every encoded frame will be the same byte length,
+  making the stream self-synchronising on the decoder side.
+
+  With VBR, frame lengths vary and an out-of-band mechanism (UDP packet
+  boundaries, stream tags, etc.) is needed to mark frame boundaries.
+
+  Parameters
+    Sample Rate   — Must be 8, 12, 16, 24, or 48 kHz
+    Channels      — 1 = Mono, 2 = Stereo (interleaved float input)
+    Frame Size    — Opus frame duration; must match the decoder
+    Bitrate       — Target bitrate in bps (6 000 – 510 000)
+    Application   — Encoder tuning preset
+    Complexity    — CPU/quality trade-off: 0 (fastest) to 10 (best)
+    Bitrate Type  — CBR recommended for headerless streaming
+
+file_format: 1
